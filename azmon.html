@@ -1,0 +1,434 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>آزمون برهان علم</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Tahoma,sans-serif;
+background:linear-gradient(145deg,#101d70,#6a11cb,#2575fc);
+color:white;
+padding:12px;
+}
+.container{max-width:650px;margin:auto}
+header{
+text-align:center;
+padding:22px 10px;
+border-radius:22px;
+background:linear-gradient(120deg,#ff512f,#dd2476);
+}
+header h1{font-size:23px}
+.school{
+background:white;
+color:#6a11cb;
+padding:14px;
+border-radius:16px;
+text-align:center;
+font-weight:bold;
+line-height:2;
+margin:12px 0;
+}
+.card{
+background:white;
+color:#222;
+border-radius:22px;
+padding:20px;
+margin:12px 0;
+box-shadow:0 6px 20px #0005;
+}
+input{
+width:100%;
+padding:17px;
+font-size:18px;
+border:2px solid #8b5cf6;
+border-radius:13px;
+margin:12px 0;
+}
+button{
+width:100%;
+padding:17px;
+font-size:17px;
+font-weight:bold;
+border:0;
+border-radius:14px;
+margin:7px 0;
+font-family:Tahoma;
+cursor:pointer;
+}
+.start{background:#16a34a;color:white}
+.option{
+background:#ede9fe;
+color:#312e81;
+border:2px solid #c4b5fd;
+text-align:right;
+}
+.option:disabled{opacity:1}
+.correct{background:#bbf7d0!important;border:3px solid green}
+.wrong{background:#fecaca!important;border:3px solid red}
+.hidden{display:none!important}
+.info{
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+color:#6a11cb;
+font-weight:bold;
+gap:8px;
+}
+.progress{
+height:13px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin:17px 0;
+}
+.bar{
+height:100%;
+background:#16c784;
+width:0%;
+}
+.question{
+font-size:19px;
+font-weight:bold;
+line-height:2;
+color:#312e81;
+margin:15px 0;
+}
+.feedback{
+text-align:center;
+padding:15px;
+border-radius:14px;
+font-size:18px;
+font-weight:bold;
+line-height:2;
+}
+.good{background:#dcfce7;color:#15803d}
+.bad{background:#fee2e2;color:#b91c1c}
+.next{background:#6d28d9;color:white}
+.score{
+font-size:40px;
+color:#7c3aed;
+text-align:center;
+font-weight:bold;
+}
+.report{
+background:#f3e8ff;
+padding:15px;
+border-radius:15px;
+line-height:2.5;
+color:#222;
+overflow-wrap:anywhere;
+}
+.fire{
+position:fixed;
+z-index:1000;
+font-size:35px;
+pointer-events:none;
+animation:boom 1.5s forwards;
+}
+@keyframes boom{
+0%{transform:scale(.2);opacity:0}
+50%{transform:scale(2);opacity:1}
+100%{transform:scale(3) translateY(-100px);opacity:0}
+}
+footer{text-align:center;padding:20px}
+@media print{
+body{background:white;color:black}
+header,.school,#startPage,#gamePage,footer,.print{display:none!important}
+#result{display:block!important;box-shadow:none}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>🏆 مسابقه قهرمانان مطالعات 🏆</h1>
+<h3>پایه ششم دبستان</h3>
+</header>
+
+<div class="school">
+🏫 مدرسه برهان علم
+<br>
+👨‍🏫 آموزگار: رحمن‌زاده
+</div>
+
+<div class="card" id="startPage">
+<h2 style="text-align:center;color:#6d28d9">
+🎮 به مسابقه خوش آمدی!
+</h2>
+<p>📚 درس اول: دوستی</p>
+<p>📚 درس دوم: آداب دوستی</p>
+<p>📚 درس سوم: تصمیم‌گیری چیست؟</p>
+<p>👦 نام دانش‌آموز:</p>
+<input id="studentName" type="text" placeholder="نام خود را بنویس">
+<button class="start" id="startButton">🚀 شروع مسابقه</button>
+</div>
+
+<div class="card hidden" id="gamePage">
+
+<div class="info">
+<span id="number"></span>
+<span id="score">⭐ ۰</span>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<h3 id="lesson"></h3>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div id="feedback"></div>
+
+<button class="next hidden" id="nextButton">
+سؤال بعدی ➡️
+</button>
+
+</div>
+
+<div class="card hidden" id="result">
+
+<h2 style="text-align:center">🏆 کارنامه نهایی 🏆</h2>
+<div class="score" id="finalScore"></div>
+<div class="report" id="report"></div>
+
+<button class="start print" onclick="window.print()">
+🖨️ چاپ کارنامه
+</button>
+
+<button class="next print" onclick="location.reload()">
+🔄 شروع دوباره
+</button>
+
+</div>
+
+<footer>⭐ مدرسه برهان علم ⭐</footer>
+</div>
+
+<script>
+"use strict";
+
+const questions = [
+
+["دوستی","انسان موجودی چه نوع موجودی است؟",["اجتماعی","تنها","بی‌نیاز","گوشه‌گیر"],0],
+["دوستی","یکی از نیازهای انسان چیست؟",["دوستی","تنهایی","دعوا","خودخواهی"],0],
+["دوستی","دوست خوب چه ویژگی دارد؟",["راستگو است","دروغگو است","بدقول است","خودخواه است"],0],
+["دوستی","چرا باید در انتخاب دوست دقت کنیم؟",["دوستان بر رفتار ما اثر دارند","دوستی بی‌اثر است","همه یکسان‌اند","دوستی اشتباه است"],0],
+["دوستی","کدام رفتار نشانه دوست خوب است؟",["امانت‌داری","دروغگویی","تمسخر","بدقولی"],0],
+["دوستی","دوست خوب هنگام موفقیت ما چه می‌کند؟",["خوشحال می‌شود","حسادت می‌کند","مانع می‌شود","مسخره می‌کند"],0],
+["دوستی","اگر دوستمان اشتباه کرد چه کنیم؟",["مهربانانه راهنمایی کنیم","دعوا کنیم","مسخره کنیم","تقلید کنیم"],0],
+["دوستی","دوستی با افراد خوب چه نتیجه‌ای دارد؟",["یادگیری رفتار خوب","افزایش بدرفتاری","تنهایی","بی‌اعتمادی"],0],
+["دوستی","دوستان خوب در مشکلات چه می‌کنند؟",["کمک می‌کنند","رها می‌کنند","سرزنش می‌کنند","تمسخر می‌کنند"],0],
+["دوستی","کدام مورد پایه دوستی است؟",["اعتماد","فریب","حسادت","دروغ"],0],
+["دوستی","چرا انسان به دوست نیاز دارد؟",["ارتباط و همدلی","دعوا","تنهایی","بی‌احترامی"],0],
+["دوستی","دوست شایسته چه کسی است؟",["فرد خیرخواه","فرد دروغگو","فرد بدقول","فرد فریبکار"],0],
+["دوستی","آیا باید در انتخاب دوست عجله کنیم؟",["خیر، باید دقت کنیم","بله، همیشه","فقط در مدرسه","فقط در سفر"],0],
+["دوستی","چه چیزی دوستی را محکم می‌کند؟",["صداقت و مهربانی","دروغ","بدگویی","بی‌احترامی"],0],
+["دوستی","دوستان چه تأثیری بر ما دارند؟",["می‌توانند بر رفتارمان اثر بگذارند","هیچ اثری ندارند","فقط باعث اختلاف‌اند","مانع یادگیری‌اند"],0],
+
+["آداب دوستی","برای حفظ دوستی چه باید کرد؟",["احترام گذاشتن","بی‌احترامی","بدگویی","خودخواهی"],0],
+["آداب دوستی","چگونه به دوستمان تذکر دهیم؟",["در خلوت و مهربانی","با تمسخر","با فریاد","با دعوا"],0],
+["آداب دوستی","اگر دوستمان عذرخواهی کرد چه کنیم؟",["او را ببخشیم","مسخره کنیم","قهر کنیم","بدگویی کنیم"],0],
+["آداب دوستی","چه رفتاری به دوستی آسیب می‌زند؟",["بدگویی","راستگویی","همدلی","کمک"],0],
+["آداب دوستی","اگر دوستی رازی گفت چه کنیم؟",["امانت‌دار باشیم","منتشر کنیم","مسخره کنیم","تهدید کنیم"],0],
+["آداب دوستی","شوخی نامناسب چه نتیجه‌ای دارد؟",["ناراحتی دوست","افزایش اعتماد","حل مشکلات","خوشحالی همیشگی"],0],
+["آداب دوستی","چگونه باید با دوست صحبت کنیم؟",["با احترام","با توهین","با فریاد","با تمسخر"],0],
+["آداب دوستی","اگر دوستمان ناراحت بود چه کنیم؟",["همدردی کنیم","مسخره کنیم","بی‌توجه باشیم","مشکلش را منتشر کنیم"],0],
+["آداب دوستی","وفاداری در دوستی یعنی چه؟",["صداقت و پایبندی","فریب","بدگویی","سوءاستفاده"],0],
+["آداب دوستی","اگر درخواست نادرستی شد چه کنیم؟",["محترمانه نه بگوییم","قبول کنیم","تقلید کنیم","بدون فکر انجام دهیم"],0],
+["آداب دوستی","کدام رفتار نشانه احترام است؟",["گوش دادن به دوست","قطع حرف او","تمسخر","بی‌توجهی"],0],
+["آداب دوستی","هنگام اختلاف با دوست چه کنیم؟",["گفت‌وگو کنیم","توهین کنیم","دعوا کنیم","قهر همیشگی"],0],
+["آداب دوستی","چرا نباید از دوست سوءاستفاده کنیم؟",["دوستی بر پایه احترام است","دوستی بی‌اهمیت است","باید رقابت کنیم","دیگران مهم نیستند"],0],
+["آداب دوستی","چه چیزی اعتماد را بیشتر می‌کند؟",["راستگویی","دروغ","بدقولی","فریب"],0],
+["آداب دوستی","هنگام صحبت دوست چه کنیم؟",["با دقت گوش کنیم","حرفش را قطع کنیم","بخندیم","بی‌توجه باشیم"],0],
+
+["تصمیم‌گیری","تصمیم‌گیری به چه معناست؟",["انتخاب کردن","خوابیدن","بازی کردن","فراموش کردن"],0],
+["تصمیم‌گیری","تصمیم‌های ما چه آثاری دارند؟",["ممکن است خوب یا بد باشند","هیچ اثری ندارند","همیشه خوب‌اند","همیشه بد‌اند"],0],
+["تصمیم‌گیری","چرا تصمیم‌گیری مهم است؟",["بر زندگی اثر می‌گذارد","هیچ نتیجه‌ای ندارد","فقط مخصوص بزرگ‌ترهاست","همیشه ساده است"],0],
+["تصمیم‌گیری","کدام نمونه تصمیم‌گیری است؟",["انتخاب کتاب","نفس کشیدن","پلک زدن","شنیدن"],0],
+["تصمیم‌گیری","تصمیم مهم بر چه چیزی اثر می‌گذارد؟",["آینده ما","فقط رنگ لباس","جای نشستن","هیچ‌چیز"],0],
+["تصمیم‌گیری","انتخاب بین چند گزینه چه نام دارد؟",["تصمیم‌گیری","فراموشی","استراحت","بی‌تفاوتی"],0],
+["تصمیم‌گیری","آیا همه تصمیم‌ها ساده‌اند؟",["خیر، بعضی دشوارند","بله","هیچ تصمیمی دشوار نیست","فقط کودکان دشواری دارند"],0],
+["تصمیم‌گیری","برای تصمیم مهم چه چیزی اهمیت دارد؟",["فکر به پیامدها","عجله","تقلید کورکورانه","بی‌توجهی"],0],
+["تصمیم‌گیری","کدام نمونه تصمیم نادرست است؟",["انتخاب بدون توجه به نتیجه","بررسی گزینه‌ها","فکر کردن","مشورت"],0],
+["تصمیم‌گیری","وقتی یک گزینه را انتخاب می‌کنیم چه می‌شود؟",["گزینه‌های دیگر را کنار می‌گذاریم","همه را انتخاب می‌کنیم","انتخاب نداریم","فراموش می‌کنیم"],0],
+["تصمیم‌گیری","چرا باید به پیامد تصمیم توجه کنیم؟",["برای انتخاب بهتر","برای اشتباه بیشتر","برای عجله","برای بی‌توجهی"],0],
+["تصمیم‌گیری","کدام مورد یک تصمیم روزانه است؟",["انتخاب لباس مناسب","رشد مو","ضربان قلب","هضم غذا"],0],
+["تصمیم‌گیری","آیا تصمیم‌های کوچک هم اهمیت دارند؟",["بله، بعضی مهم‌اند","خیر","فقط بزرگسالان","فقط مدرسه"],0],
+["تصمیم‌گیری","در تصمیم‌گیری درست چه کنیم؟",["گزینه‌ها را بررسی کنیم","عجله کنیم","تقلید کنیم","بی‌توجه باشیم"],0]
+];
+
+let current=0,score=0,student="",wrong=[];
+
+function shuffle(arr){
+ let a=arr.slice();
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function startGame(){
+ const input=document.getElementById("studentName");
+ student=input.value.trim();
+
+ if(!student){
+  alert("لطفاً نام دانش‌آموز را وارد کن!");
+  input.focus();
+  return;
+ }
+
+ current=0;
+ score=0;
+ wrong=[];
+
+ questions.forEach(q=>{
+  let answer=q[2][q[3]];
+  q[2]=shuffle(q[2]);
+  q[4]=q[2].indexOf(answer);
+ });
+
+ document.getElementById("startPage").classList.add("hidden");
+ document.getElementById("gamePage").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ let q=questions[current];
+
+ document.getElementById("number").innerText=
+ "سؤال "+(current+1)+" از "+questions.length;
+
+ document.getElementById("score").innerText="⭐ امتیاز: "+score;
+ document.getElementById("lesson").innerText=q[0];
+ document.getElementById("question").innerText=q[1];
+
+ document.getElementById("bar").style.width=
+ (current/questions.length*100)+"%";
+
+ document.getElementById("feedback").innerHTML="";
+ document.getElementById("feedback").className="";
+ document.getElementById("nextButton").classList.add("hidden");
+
+ let box=document.getElementById("options");
+ box.innerHTML="";
+
+ q[2].forEach((op,i)=>{
+  let b=document.createElement("button");
+  b.className="option";
+  b.innerText=["الف) ","ب) ","ج) ","د) "][i]+op;
+  b.addEventListener("click",()=>answer(i,b));
+  box.appendChild(b);
+ });
+}
+
+function answer(i,btn){
+ let q=questions[current];
+ let buttons=document.querySelectorAll(".option");
+
+ buttons.forEach(b=>b.disabled=true);
+
+ let feedback=document.getElementById("feedback");
+
+ if(i===q[4]){
+  score++;
+  btn.classList.add("correct");
+  feedback.className="feedback good";
+  feedback.innerHTML="🎉 آفرین قهرمان! پاسخ درست بود! 🎆🏆";
+  fireworks();
+ }else{
+  btn.classList.add("wrong");
+  buttons[q[4]].classList.add("correct");
+  feedback.className="feedback bad";
+  feedback.innerHTML="😢 پاسخ اشتباه بود!<br>پاسخ درست: "+q[2][q[4]];
+  wrong.push({q:q[1],a:q[2][q[4]]});
+ }
+
+ document.getElementById("score").innerText="⭐ امتیاز: "+score;
+ document.getElementById("nextButton").classList.remove("hidden");
+}
+
+function fireworks(){
+ const icons=["🎆","🎇","✨","🎉","⭐","💥"];
+
+ for(let i=0;i<25;i++){
+  let e=document.createElement("div");
+  e.className="fire";
+  e.innerText=icons[Math.floor(Math.random()*icons.length)];
+  e.style.left=Math.random()*90+"vw";
+  e.style.top=Math.random()*70+"vh";
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),1500);
+ }
+}
+
+function nextQuestion(){
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  finish();
+ }
+}
+
+function finish(){
+ document.getElementById("gamePage").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+
+ let percent=Math.round(score/questions.length*100);
+ let grade=score*20/questions.length;
+
+ let status=percent>=90?"عالی 🏆":
+ percent>=75?"خیلی خوب 🥇":
+ percent>=60?"خوب 👏":
+ percent>=40?"قابل قبول 🙂":"نیازمند تلاش بیشتر 💪";
+
+ document.getElementById("finalScore").innerText=
+ score+" از "+questions.length;
+
+ let html=`
+ <b>🏫 مدرسه:</b> برهان علم<br>
+ <b>👨‍🏫 آموزگار:</b> رحمن‌زاده<br>
+ <b>👨‍🎓 دانش‌آموز:</b> ${safe(student)}<br>
+ <b>📚 آزمون:</b> مطالعات اجتماعی ششم<br>
+ <b>تعداد سؤال:</b> ${questions.length}<br>
+ <b>✅ پاسخ صحیح:</b> ${score}<br>
+ <b>❌ پاسخ غلط:</b> ${questions.length-score}<br>
+ <b>📊 درصد:</b> ${percent}%<br>
+ <b>🎯 نمره از ۲۰:</b> ${grade.toFixed(2)}<br>
+ <b>🏅 نتیجه:</b> ${status}<br>`;
+
+ if(wrong.length){
+  html+="<hr><h3>مرور پاسخ‌های اشتباه</h3>";
+  wrong.forEach((w,i)=>{
+   html+=`<p>${i+1}. ${safe(w.q)}<br>✅ ${safe(w.a)}</p>`;
+  });
+ }
+
+ document.getElementById("report").innerHTML=html;
+
+ if(percent>=75)fireworks();
+}
+
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+document.getElementById("startButton")
+.addEventListener("click",startGame);
+
+document.getElementById("nextButton")
+.addEventListener("click",nextQuestion);
+
+</script>
+</body>
+</html>
